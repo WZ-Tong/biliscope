@@ -7,23 +7,50 @@ const NUM_PER_PAGE = 50
 
 var biliMixin = null;
 
-async function getJwt() {
-    if (this.jwtTimestamp && Date.now() - this.jwtTimestamp < 3600 * 1000) {
-        return this.jwt;
-    }
+// Space APIs are risk-controlled (-352) unless these fingerprint params are
+// present. The old w_webid workaround stopped working with __RENDER_DATA__ gone.
+var dmFingerprint = null;
 
-    this.jwt = await fetch(`https://space.bilibili.com/${myMid}/`)
-        .then(response => response.text())
-        .then(text => {
-            const parser = new DOMParser();
-            const html = parser.parseFromString(text, "text/html");
-            const dataEl = html.getElementById("__RENDER_DATA__");
-            if (dataEl) {
-                return JSON.parse(decodeURIComponent(dataEl.innerText))?.access_id;
-            }
-        });
-    this.jwtTimestamp = Date.now();
-    return this.jwt;
+function getWebGLFingerprint() {
+    try {
+        let canvas = document.createElement("canvas");
+        let gl = canvas.getContext("webgl") || canvas.getContext("experimental-webgl");
+        if (!gl) {
+            return null;
+        }
+        let renderer = gl.getParameter(gl.RENDERER) || "";
+        let vendor = gl.getParameter(gl.VENDOR) || "";
+        let debugInfo = gl.getExtension("WEBGL_debug_renderer_info");
+        if (debugInfo) {
+            renderer = gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL) || renderer;
+            vendor = gl.getParameter(debugInfo.UNMASKED_VENDOR_WEBGL) || vendor;
+        }
+        return {
+            imgStr: btoa(gl.getParameter(gl.VERSION)),
+            coverImgStr: btoa((renderer + vendor).substring(0, 100))
+        };
+    } catch (e) {
+        return null;
+    }
+}
+
+function getDMParams() {
+    if (dmFingerprint === null) {
+        dmFingerprint = getWebGLFingerprint();
+    }
+    if (!dmFingerprint) {
+        return null;
+    }
+    return {
+        dm_img_list: "[]",
+        dm_img_str: dmFingerprint.imgStr,
+        dm_cover_img_str: dmFingerprint.coverImgStr,
+        dm_img_inter: JSON.stringify({
+            ds: [],
+            wh: [window.screen.width, window.screen.height, 80],
+            of: [0, 0, 0]
+        })
+    };
 }
 
 async function getBiliMixin() {
@@ -52,20 +79,21 @@ async function biliGet(url, params, retry = 5) {
 
     if (url.includes("/wbi/") || url.includes("/conclusion/get")) {
         // convert params to url in a sorted order
-        if (url.includes("wbi/acc/info")) {
-            const w_webid = await getJwt();
-            if (w_webid) {
-                params["w_webid"] = w_webid;
+        if (url.includes("/x/space/wbi/")) {
+            const dmParams = getDMParams();
+            if (dmParams) {
+                Object.assign(params, dmParams);
             }
         }
         params["wts"] = Math.floor(Date.now() / 1000);
         let keys = Object.keys(params).sort();
-        let paramsStr = keys.map((key) => `${key}=${params[key]}`).join("&");
+        // Sign on the URL-encoded params, the server verifies the encoded form
+        let paramsStr = keys.map((key) => `${key}=${encodeURIComponent(params[key])}`).join("&");
         let sign = md5(paramsStr + biliMixin);
         url = `${url}?${paramsStr}&w_rid=${sign}`;
     } else {
         let keys = Object.keys(params).sort();
-        let paramsStr = keys.map((key) => `${key}=${params[key]}`).join("&");
+        let paramsStr = keys.map((key) => `${key}=${encodeURIComponent(params[key])}`).join("&");
         url = `${url}?${paramsStr}`;
     }
 
@@ -74,6 +102,10 @@ async function biliGet(url, params, retry = 5) {
         .then((data) => {
             if (data['code'] == -403) {
                 biliMixin = null;
+                if (retry > 0) {
+                    return new Promise(resolve => setTimeout(resolve, 1000))
+                        .then(() => biliGet(origUrl, params, retry - 1));
+                }
             }
             if (data['code'] == -799 && retry > 0) {
                 return new Promise(resolve => setTimeout(resolve, 1000))
@@ -87,7 +119,7 @@ async function biliPost(url, params) {
     let cookieData = parseCookie(document.cookie);
     let csrf = cookieData["bili_jct"];
     let keys = Object.keys(params).sort();
-    let paramsStr = keys.map((key) => `${key}=${params[key]}`).join("&");
+    let paramsStr = keys.map((key) => `${key}=${encodeURIComponent(params[key])}`).join("&");
     url = `${url}?${paramsStr}&csrf=${csrf}`;
 
     return fetch(url, {"method": "POST", "credentials": "include", "mode": "cors"})
@@ -164,7 +196,8 @@ async function requestSearchPage(userId, pn, map) {
             ps: NUM_PER_PAGE,
             index: 1,
             order: "pubdate",
-            order_avoided: "true"
+            order_avoided: "true",
+            platform: "web"
         })
         .then((data) => {
             if (data["code"] == 0) {
@@ -260,6 +293,7 @@ function cacheAndUpdateVideo(callback, videoId, api, payload) {
 function updateRelation(userId, callback) {
     biliGet(`${BILIBILI_API_URL}/x/space/wbi/acc/relation`, {
         mid: userId,
+        platform: "web"
     })
     .then((data) => {
         if (data["code"] == 0) {
@@ -285,6 +319,8 @@ function updateUserInfo(userId, callback) {
 
     biliGet(`${BILIBILI_API_URL}/x/space/wbi/acc/info`, {
         mid: userId,
+        token: "",
+        platform: "web"
     })
     .then((data) => cacheAndUpdate(callback, userId, "info", data));
 
