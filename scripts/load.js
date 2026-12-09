@@ -51,31 +51,32 @@ window.addEventListener("load", function() {
         }
 
         if (biliScopeOptions.enableRollbackFeedcard && document.location.pathname == '/' && document.location.hostname == 'www.bilibili.com') {
-            // The feed is rendered after the load event, wait for the roll button
+            // The feed renders after the load event and can re-render, so delegate the
+            // click at the document level and (re)inject the buttons whenever they are gone
+            document.addEventListener("click", (ev) => {
+                if (ev.target.closest(".roll-btn") &&
+                    !ev.target.closest("#biliscope-feedcard-backward, #biliscope-feedcard-forward")) {
+                    feedcardManager.onRollFeedcard();
+                }
+            }, true);
+
             const setupFeedcardRollback = () => {
-                const feedRollBtn = document.querySelector('.feed-roll-btn');
-                const rollBtn = document.querySelector('.roll-btn');
-                if (!feedRollBtn || !rollBtn) {
-                    return false;
+                const feedRollBtn = document.querySelector(".feed-roll-btn");
+                if (!feedRollBtn || document.getElementById("biliscope-feedcard-backward")) {
+                    return;
                 }
                 feedcardManager.addButton(feedRollBtn);
-                rollBtn.addEventListener('click', () => {
-                    feedcardManager.onRollFeedcard()
-                });
-                return true;
+                feedcardManager.refreshButtonState();
             };
 
-            if (!setupFeedcardRollback()) {
-                const feedcardObserver = new MutationObserver((mutationList, observer) => {
-                    if (setupFeedcardRollback()) {
-                        observer.disconnect();
-                    }
-                });
-                feedcardObserver.observe(document.body, {
-                    childList: true,
-                    subtree: true,
-                });
-            }
+            setupFeedcardRollback();
+            const feedcardObserver = new MutationObserver(() => {
+                setupFeedcardRollback();
+            });
+            feedcardObserver.observe(document.body, {
+                childList: true,
+                subtree: true,
+            });
         }
 
         const labelComments = (observer) => {

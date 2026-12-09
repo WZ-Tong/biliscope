@@ -45,6 +45,11 @@ FeedcardManager.prototype.addButton = function (parentNode) {
 }
 
 FeedcardManager.prototype.refreshButtonState = function () {
+    if (this.backwardStack.length == 0 && this.forwardStack.length == 0) {
+        this.backwardButton.style.display = 'none';
+        this.forwardButton.style.display = 'none';
+        return;
+    }
     this.backwardButton.style.display = 'block';
     if (this.backwardStack.length > 0) {
         this.backwardButton.removeAttribute('disabled');
