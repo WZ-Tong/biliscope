@@ -89,6 +89,10 @@ VideoTagManager.prototype.updateData = function(data) {
 
     if (newTag) {
         if (!this.tagWrapper) {
+            // Make sure the tag wrapper positions against the target
+            if (window.getComputedStyle(this.target).position === "static") {
+                this.target.style.position = "relative";
+            }
             this.tagWrapper = document.createElement("div");
             this.tagWrapper.className = "biliscope-video-tag-wrapper";
             if (this.target.getAttribute("dyn-id")){

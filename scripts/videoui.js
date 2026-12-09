@@ -239,7 +239,7 @@ VideoProfileCard.prototype.updatePosition = function() {
                href.startsWith(BILIBILI_POPULAR_URL)) {
         // 热门页的视频
         displayElOutsideTarget(this.el, targetBounding, ['bottom', 'top', 'left', "default"]);
-    } else if (this.target.matches("#reco_list [biliscope-videoid]") &&
+    } else if (this.target.matches("#reco_list [biliscope-videoid], .recommend-list-v1 [biliscope-videoid]") &&
                (href.startsWith(BILIBILI_VIDEO_URL) ||
                 href.startsWith(BILIBILI_WATCH_LATER_URL))) {
         // 视频页右侧的推荐视频
