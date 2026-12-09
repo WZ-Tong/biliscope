@@ -85,10 +85,30 @@ window.addEventListener("load", function() {
         }
 
         if (document.location.pathname == '/' && document.location.hostname == 'www.bilibili.com') {
-            // The feed can re-render, mask the ad cards in place to keep the grid layout
+            // The feed can re-render, mark the ad cards in place and keep the slot
+            const adSignature = (card) => [...card.querySelectorAll('a[href*="cm.bilibili.com"]')]
+                .map(a => a.href)
+                .join(',');
+            const blockAdCard = (card) => {
+                if (card.classList.contains('biliscope-ad-card-revealed')) {
+                    if (card.dataset.biliscopeAdSig == adSignature(card)) {
+                        return;
+                    }
+                    card.classList.remove('biliscope-ad-card-revealed');
+                }
+                card.classList.add('biliscope-ad-card');
+                card.dataset.biliscopeAdSig = adSignature(card);
+                if (!card.querySelector('.biliscope-ad-card-mask')) {
+                    const mask = document.createElement('div');
+                    mask.className = 'biliscope-ad-card-mask';
+                    mask.textContent = '广告已屏蔽，点击显示';
+                    card.appendChild(mask);
+                }
+            };
             const maskAdCards = () => {
                 for (const card of document.querySelectorAll('.feed-card')) {
                     if (card.classList.contains('biliscope-ad-card')) {
+                        blockAdCard(card);
                         continue;
                     }
                     const adBadge = [...card.querySelectorAll('span')]
@@ -98,11 +118,7 @@ window.addEventListener("load", function() {
                     if (!hasTracker && !(adBadge && !hasVideo)) {
                         continue;
                     }
-                    card.classList.add('biliscope-ad-card');
-                    const mask = document.createElement('div');
-                    mask.className = 'biliscope-ad-card-mask';
-                    mask.textContent = '广告已屏蔽';
-                    card.appendChild(mask);
+                    blockAdCard(card);
                 }
             };
             maskAdCards();
@@ -111,6 +127,24 @@ window.addEventListener("load", function() {
                 childList: true,
                 subtree: true,
             });
+
+            // Swallow the clicks on blocked ad cards, the mask itself reveals the card
+            document.addEventListener('click', (ev) => {
+                const card = ev.target.closest('.feed-card.biliscope-ad-card');
+                if (!card || card.classList.contains('biliscope-ad-card-revealed')) {
+                    return;
+                }
+                if (ev.target.closest('.biliscope-ad-card-mask')) {
+                    card.classList.add('biliscope-ad-card-revealed');
+                    const mask = card.querySelector('.biliscope-ad-card-mask');
+                    if (mask) {
+                        mask.remove();
+                    }
+                } else {
+                    ev.preventDefault();
+                    ev.stopPropagation();
+                }
+            }, true);
         }
 
         const labelComments = (observer) => {
