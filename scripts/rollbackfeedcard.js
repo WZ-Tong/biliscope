@@ -76,6 +76,11 @@ FeedcardManager.prototype.onRollFeedcard = function () {
         // This will give a flash to the initial state, but it's better than failure.
         // The good side of this is that now Bilibili handles the removal of all the feedback cards.
         this.replaceFeedcards(this.forwardStack[0]);
+
+        // Keep the forward pages in the backward history instead of dropping them
+        for (const feedcards of this.forwardStack.slice().reverse()) {
+            this.backwardStack.push(feedcards);
+        }
     }
 
     this.forwardStack = [];
