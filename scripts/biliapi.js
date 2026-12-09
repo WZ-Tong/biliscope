@@ -169,12 +169,18 @@ function updateTypeMap(map, type) {
 }
 
 function videoLengthStringToSeconds(s) {
-    let regex = /([0-9]*):([0-9]*)/;
-    let match = s.match(regex);
-    if (match) {
-        return parseInt(match[1]) * 60 + parseInt(match[2]);
+    if (!s) {
+        return 0;
     }
-    return 0;
+    let seconds = 0;
+    for (let part of s.split(":")) {
+        let value = parseInt(part);
+        if (isNaN(value)) {
+            return 0;
+        }
+        seconds = seconds * 60 + value;
+    }
+    return seconds;
 }
 
 function convertVideoData(map) {

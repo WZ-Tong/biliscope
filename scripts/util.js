@@ -46,7 +46,7 @@ function secondsToDisplay(sec) {
     } else if (sec < 60 * 60) {
         return `${digitToStr(sec / 60)}:${digitToStr(sec % 60)}`;
     } else {
-        return `${digitToStr(sec / 60 / 60)}:${digitToStr(sec / 60) % 60}:${digitToStr(sec % 60)}`;
+        return `${digitToStr(sec / 60 / 60)}:${digitToStr(sec / 60 % 60)}:${digitToStr(sec % 60)}`;
     }
 }
 
@@ -67,7 +67,7 @@ function secondsToTimeLink(sec) {
     } else if (sec < 60 * 60) {
         return `${digitToStr(sec / 60)}m${digitToStr(sec % 60)}s`;
     } else {
-        return `${digitToStr(sec / 60 / 60)}h${digitToStr(sec / 60) % 60}m${digitToStr(sec % 60)}s`;
+        return `${digitToStr(sec / 60 / 60)}h${digitToStr(sec / 60 % 60)}m${digitToStr(sec % 60)}s`;
     }
 }
 
