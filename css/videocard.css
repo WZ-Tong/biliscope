@@ -250,7 +250,7 @@
     z-index: 10;
     padding: 2px 8px;
     border-radius: 6px;
-    background-color: rgba(24, 25, 28, 0.72);
+    background-color: rgba(24, 25, 28, 0.88);
     color: #fff;
     font-size: 12px;
     line-height: 20px;
@@ -258,9 +258,9 @@
 }
 
 .biliscope-ad-card-mask:hover {
-    background-color: rgba(24, 25, 28, 0.9);
+    background-color: rgba(24, 25, 28, 0.95);
 }
 
 .biliscope-ad-card:not(.biliscope-ad-card-revealed) > :not(.biliscope-ad-card-mask) {
-    opacity: 0.6;
+    opacity: 0.35;
 }
