@@ -8,40 +8,73 @@ function getUserIdFromLink(s) {
     return userId;
 }
 
+function getNoteTextareaHTML(userId, className) {
+    return `
+        <textarea
+            rows="${Math.max(3, (noteData[userId] || "").split("\n").length)}"
+            placeholder="请输入备注\n手动换行后的内容将不显示在卡片上，只能在主页中查看\n还可以加入#标签#"
+            type="textarea"
+            maxlength="5000"
+            class="${className}"
+            style="resize: vertical"
+            id="biliscope-note-textarea"></textarea>
+    `;
+}
+
+function createNoteNode(userId) {
+    // New space layout (2025) puts user info in an aside column
+    const aside = document.querySelector("main.space-main .aside") ||
+                  document.querySelector("main.space-main .space-dynamic__right");
+    const legacyWrapper = document.querySelector("#page-index > div.col-2");
+
+    if (!aside && !legacyWrapper) {
+        return;
+    }
+
+    let noteNode = document.createElement("div");
+    noteNode.id = "biliscope-profile-note";
+
+    if (aside) {
+        noteNode.className = "biliscope-aside-section";
+        noteNode.innerHTML = `
+            <div class="biliscope-note-card">
+                <div class="biliscope-note-title">备注</div>
+                ${getNoteTextareaHTML(userId, "biliscope-note-textarea")}
+            </div>
+        `;
+        aside.appendChild(noteNode);
+    } else {
+        noteNode.className = "section user-info";
+        noteNode.innerHTML = `
+            <p class="user-info-title"><span class="info-title">备注</span></p>
+            <div class="be-textarea be-input--append">
+                ${getNoteTextareaHTML(userId, "be-textarea_inner")}
+            </div>
+        `;
+        legacyWrapper.appendChild(noteNode);
+    }
+
+    const textarea = noteNode.getElementsByTagName("textarea")[0];
+    textarea.value = noteData[userId] || "";
+
+    textarea.addEventListener("blur", (ev) => {
+        // if the value is empty, delete the key
+        if (ev.target.value == "") {
+            delete noteData[userId];
+        } else {
+            noteData[userId] = ev.target.value;
+        }
+        chrome.storage.local.set({
+            noteData: noteData
+        });
+    });
+}
+
 var noteObserver = new MutationObserver((mutationList, observer) => {
     if (window.location.href.startsWith(BILIBILI_SPACE_URL) && noteData != null && document.getElementById("biliscope-profile-note") == null) {
-        let userInfoWrapper = document.querySelector("#page-index > div.col-2");
-        let userNoteNode = document.getElementById("biliscope-profile-note");
         let userId = getUserIdFromLink(window.location.href);
-        if (userInfoWrapper && !userNoteNode) {
-            let noteNode = document.createElement("div");
-            noteNode.id = "biliscope-profile-note"
-            noteNode.className = "section user-info"
-            noteNode.innerHTML = `
-                <p class="user-info-title"><span class="info-title">备注</span></div>
-                <div class="be-textarea be-input--append">
-                    <textarea
-                        rows="${Math.max(3, (noteData[userId] || "").split("\n").length)}"
-                        placeholder="请输入备注\n手动换行后的内容将不显示在卡片上，只能在主页中查看\n还可以加入#标签#"
-                        type="textarea"
-                        maxlength="5000"
-                        class="be-textarea_inner"
-                        style="resize: vertical"
-                        id="biliscope-note-textarea">\n${noteData[userId] || ""}</textarea>
-                </div>
-            `;
-            noteNode.getElementsByTagName("textarea")[0].addEventListener("blur", (ev) => {
-                // if the value is empty, delete the key
-                if (ev.target.value == "") {
-                    delete noteData[userId];
-                } else {
-                    noteData[userId] = ev.target.value;
-                }
-                chrome.storage.local.set({
-                    noteData: noteData
-                });
-            })
-            userInfoWrapper.appendChild(noteNode);
+        if (userId) {
+            createNoteNode(userId);
         }
     }
 });

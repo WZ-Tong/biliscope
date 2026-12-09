@@ -392,6 +392,40 @@
     border-color: #00a1d6
 }
 
+#biliscope-profile-note.biliscope-aside-section {
+    margin-bottom: 12px;
+}
+
+#biliscope-profile-note .biliscope-note-card {
+    background-color: #f6f7f8;
+    border-radius: 6px;
+    padding: 16px;
+    box-sizing: border-box;
+}
+
+#biliscope-profile-note .biliscope-note-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: #18191c;
+    margin-bottom: 10px;
+}
+
+#biliscope-profile-note .biliscope-note-textarea {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    color: #18191c;
+    font-size: 12px;
+    font-family: inherit;
+    line-height: 20px;
+    padding: 8px;
+    border: 1px solid #e3e5e7;
+    border-radius: 4px;
+    background-color: #fff;
+    outline: none;
+    transition: all .3s ease;
+}
+
 .h .gender {
     display: none;
     width: 21px;
