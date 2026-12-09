@@ -84,6 +84,35 @@ window.addEventListener("load", function() {
             });
         }
 
+        if (document.location.pathname == '/' && document.location.hostname == 'www.bilibili.com') {
+            // The feed can re-render, mask the ad cards in place to keep the grid layout
+            const maskAdCards = () => {
+                for (const card of document.querySelectorAll('.feed-card')) {
+                    if (card.classList.contains('biliscope-ad-card')) {
+                        continue;
+                    }
+                    const adBadge = [...card.querySelectorAll('span')]
+                        .some(span => span.textContent.trim() == '广告');
+                    const hasTracker = !!card.querySelector('a[href*="cm.bilibili.com"]');
+                    const hasVideo = !!card.querySelector('a[href*="/video/BV"]');
+                    if (!hasTracker && !(adBadge && !hasVideo)) {
+                        continue;
+                    }
+                    card.classList.add('biliscope-ad-card');
+                    const mask = document.createElement('div');
+                    mask.className = 'biliscope-ad-card-mask';
+                    mask.textContent = '广告已屏蔽';
+                    card.appendChild(mask);
+                }
+            };
+            maskAdCards();
+            const adObserver = new MutationObserver(maskAdCards);
+            adObserver.observe(document.body, {
+                childList: true,
+                subtree: true,
+            });
+        }
+
         const labelComments = (observer) => {
 
             const tryObserve = (root) => {
