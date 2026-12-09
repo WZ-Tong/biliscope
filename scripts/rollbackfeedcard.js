@@ -6,32 +6,57 @@ function FeedcardManager() {
 }
 
 FeedcardManager.prototype.addButton = function (parentNode) {
-    const buttonWrapper = document.createElement('div');
-    buttonWrapper.innerHTML = `
-        <button id="biliscope-feedcard-backward" class="primary-btn roll-btn" style="margin-top: 15px; margin-bottom: 10px; display: none">
-            <svg width="16" height="16" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" style="margin: 3px 0; scale: 0.85; transform: translateY(-1px); rotate: -90deg;">
-                <path fill-rule="evenodd" clip-rule="evenodd" d="M22.2692 6.98965C23.0395 5.65908 24.9605 5.65908 25.7309 6.98965L44.262 38.9979C45.0339 40.3313 44.0718 42 42.5311 42H5.4689C3.92823 42 2.96611 40.3313 3.73804 38.9979L22.2692 6.98965Z" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-        </button>
-        <button id="biliscope-feedcard-forward" class="primary-btn roll-btn" style="display: none;">
-            <svg width="16" height="16" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" style="margin: 3px 0; scale: 0.85; transform: translateY(-1px); rotate: 90deg;">
+    const backwardWrapper = document.createElement('div');
+    backwardWrapper.className = 'biliscope-feedcard-nav';
+    backwardWrapper.innerHTML = `
+        <button id="biliscope-feedcard-backward" class="primary-btn roll-btn" disabled>
+            <svg width="16" height="16" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" style="scale: 0.85; rotate: -90deg;">
                 <path fill-rule="evenodd" clip-rule="evenodd" d="M22.2692 6.98965C23.0395 5.65908 24.9605 5.65908 25.7309 6.98965L44.262 38.9979C45.0339 40.3313 44.0718 42 42.5311 42H5.4689C3.92823 42 2.96611 40.3313 3.73804 38.9979L22.2692 6.98965Z" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
         </button>
         <style>
-            #biliscope-feedcard-backward:disabled {
+            .biliscope-feedcard-nav {
+                width: 40px;
+            }
+            #biliscope-feedcard-backward,
+            #biliscope-feedcard-forward {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                width: 40px;
+                height: 40px;
+                margin: 4px 0;
+                padding: 0;
+            }
+            #biliscope-feedcard-backward:disabled,
+            #biliscope-feedcard-forward:disabled {
                 outline: none;
                 background: none;
+                opacity: 0.45;
             }
-            #biliscope-feedcard-backward:disabled:active {
+            #biliscope-feedcard-backward:disabled:active,
+            #biliscope-feedcard-forward:disabled:active {
                 transform: none;
             }
-            #biliscope-feedcard-backward:disabled svg path {
+            #biliscope-feedcard-backward:disabled svg path,
+            #biliscope-feedcard-forward:disabled svg path {
                 stroke: gray;
             }
         </style>
     `;
-    parentNode.appendChild(buttonWrapper);
+
+    const forwardWrapper = document.createElement('div');
+    forwardWrapper.className = 'biliscope-feedcard-nav';
+    forwardWrapper.innerHTML = `
+        <button id="biliscope-feedcard-forward" class="primary-btn roll-btn" disabled>
+            <svg width="16" height="16" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" style="scale: 0.85; rotate: 90deg;">
+                <path fill-rule="evenodd" clip-rule="evenodd" d="M22.2692 6.98965C23.0395 5.65908 24.9605 5.65908 25.7309 6.98965L44.262 38.9979C45.0339 40.3313 44.0718 42 42.5311 42H5.4689C3.92823 42 2.96611 40.3313 3.73804 38.9979L22.2692 6.98965Z" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </button>
+    `;
+
+    parentNode.insertBefore(backwardWrapper, parentNode.firstChild);
+    parentNode.appendChild(forwardWrapper);
 
     this.backwardButton = document.getElementById('biliscope-feedcard-backward');
     this.backwardButton.addEventListener('click', () => {
@@ -45,21 +70,17 @@ FeedcardManager.prototype.addButton = function (parentNode) {
 }
 
 FeedcardManager.prototype.refreshButtonState = function () {
-    if (this.backwardStack.length == 0 && this.forwardStack.length == 0) {
-        this.backwardButton.style.display = 'none';
-        this.forwardButton.style.display = 'none';
-        return;
-    }
-    this.backwardButton.style.display = 'block';
+    this.backwardButton.style.display = 'flex';
     if (this.backwardStack.length > 0) {
         this.backwardButton.removeAttribute('disabled');
     } else {
         this.backwardButton.setAttribute('disabled', '')
     }
+    this.forwardButton.style.display = 'flex';
     if (this.forwardStack.length > 0) {
-        this.forwardButton.style.display = 'block';
+        this.forwardButton.removeAttribute('disabled');
     } else {
-        this.forwardButton.style.display = 'none';
+        this.forwardButton.setAttribute('disabled', '')
     }
 }
 
