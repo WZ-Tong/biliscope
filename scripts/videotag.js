@@ -72,7 +72,8 @@ VideoTagManager.prototype.updateData = function(data) {
         const favorite = data.payload?.stat?.favorite;
         const coin = data.payload?.stat?.coin;
 
-        if (favorite / coin > 10) {
+        // A video without coins makes the ratio infinity
+        if (coin > 0 && favorite / coin > 10) {
             this.tags.add("低质");
             newTag = true;
         }
