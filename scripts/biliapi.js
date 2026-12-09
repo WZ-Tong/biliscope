@@ -7,49 +7,27 @@ const NUM_PER_PAGE = 50
 
 var biliMixin = null;
 
-// Space APIs are risk-controlled (-352) unless these fingerprint params are
-// present. The old w_webid workaround stopped working with __RENDER_DATA__ gone.
-var dmFingerprint = null;
-
-function getWebGLFingerprint() {
-    try {
-        let canvas = document.createElement("canvas");
-        let gl = canvas.getContext("webgl") || canvas.getContext("experimental-webgl");
-        if (!gl) {
-            return null;
-        }
-        let renderer = gl.getParameter(gl.RENDERER) || "";
-        let vendor = gl.getParameter(gl.VENDOR) || "";
-        let debugInfo = gl.getExtension("WEBGL_debug_renderer_info");
-        if (debugInfo) {
-            renderer = gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL) || renderer;
-            vendor = gl.getParameter(debugInfo.UNMASKED_VENDOR_WEBGL) || vendor;
-        }
-        return {
-            imgStr: btoa(gl.getParameter(gl.VERSION)),
-            coverImgStr: btoa((renderer + vendor).substring(0, 100))
-        };
-    } catch (e) {
-        return null;
-    }
-}
-
+// Space APIs are risk-controlled (-352). Ask the site's own SDK for the dm
+// fingerprint params instead of duplicating the fingerprint logic.
 function getDMParams() {
-    if (dmFingerprint === null) {
-        dmFingerprint = getWebGLFingerprint();
+    let holder = document.getElementById("biliscope-dmfp-holder");
+    if (!holder) {
+        holder = document.createElement("div");
+        holder.id = "biliscope-dmfp-holder";
+        holder.hidden = true;
+        document.documentElement.appendChild(holder);
     }
-    if (!dmFingerprint) {
+    holder.textContent = "";
+    document.dispatchEvent(new CustomEvent("biliscope-dmfp"));
+    if (!holder.textContent) {
         return null;
     }
+    const [dm_img_list, dm_img_str, dm_cover_img_str, dm_img_inter] = JSON.parse(holder.textContent);
     return {
-        dm_img_list: "[]",
-        dm_img_str: dmFingerprint.imgStr,
-        dm_cover_img_str: dmFingerprint.coverImgStr,
-        dm_img_inter: JSON.stringify({
-            ds: [],
-            wh: [window.screen.width, window.screen.height, 80],
-            of: [0, 0, 0]
-        })
+        dm_img_list: dm_img_list,
+        dm_img_str: dm_img_str,
+        dm_cover_img_str: dm_cover_img_str,
+        dm_img_inter: dm_img_inter
     };
 }
 
