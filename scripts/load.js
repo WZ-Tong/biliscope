@@ -51,12 +51,29 @@ window.addEventListener("load", function() {
         }
 
         if (biliScopeOptions.enableRollbackFeedcard && document.location.pathname == '/' && document.location.hostname == 'www.bilibili.com') {
-            const feedRollBtn = document.querySelector('.feed-roll-btn');
-            const rollBtn = document.querySelector('.roll-btn');
-            if (feedRollBtn && rollBtn) {
+            // The feed is rendered after the load event, wait for the roll button
+            const setupFeedcardRollback = () => {
+                const feedRollBtn = document.querySelector('.feed-roll-btn');
+                const rollBtn = document.querySelector('.roll-btn');
+                if (!feedRollBtn || !rollBtn) {
+                    return false;
+                }
                 feedcardManager.addButton(feedRollBtn);
                 rollBtn.addEventListener('click', () => {
                     feedcardManager.onRollFeedcard()
+                });
+                return true;
+            };
+
+            if (!setupFeedcardRollback()) {
+                const feedcardObserver = new MutationObserver((mutationList, observer) => {
+                    if (setupFeedcardRollback()) {
+                        observer.disconnect();
+                    }
+                });
+                feedcardObserver.observe(document.body, {
+                    childList: true,
+                    subtree: true,
                 });
             }
         }
