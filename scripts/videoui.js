@@ -392,8 +392,8 @@ VideoProfileCard.prototype.updateData = function(data) {
         this.data.view = data["payload"];
     } else if (data["api"] == "conclusion") {
         this.data.conclusion = data["payload"];
-        if (this.data.conclusion.code == 0 &&
-            this.data.conclusion.model_result.result_type != 0) {
+        if (this.data.conclusion?.code == 0 &&
+            this.data.conclusion.model_result?.result_type != 0) {
             this.valid = true;
         } else {
             this.valid = false;
@@ -411,8 +411,11 @@ VideoProfileCard.prototype.updateData = function(data) {
                 document.getElementById("biliscope-video-card-inner").classList.remove("d-none");
                 document.getElementById("biliscope-ai-summary-none").classList.add("d-none");
             } else {
+                const noneEl = document.getElementById("biliscope-ai-summary-none");
+                noneEl.textContent = this.data.conclusion?.code == -101
+                    ? "登录后可使用AI总结" : "此视频不存在AI总结";
                 document.getElementById("biliscope-video-card-inner").classList.add("d-none");
-                document.getElementById("biliscope-ai-summary-none").classList.remove("d-none");
+                noneEl.classList.remove("d-none");
             }
 
         }

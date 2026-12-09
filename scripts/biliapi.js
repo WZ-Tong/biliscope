@@ -358,7 +358,17 @@ function updateVideoInfo(videoId, callback) {
                 up_mid: data["data"]["owner"]["mid"],
             })
             .then((data) => {
-                cacheAndUpdateVideo(callback, videoId, "conclusion", data["data"]);
+                if (data["code"] == 0 && data["data"]) {
+                    cacheAndUpdateVideo(callback, videoId, "conclusion", data["data"]);
+                } else {
+                    // Don't cache failures so the next hover retries.
+                    // Deliver an explicit "no summary" result to the UI.
+                    callback({
+                        "bvid": videoId,
+                        "api": "conclusion",
+                        "payload": {"code": data["code"], "model_result": null}
+                    });
+                }
             })
 
             biliGet(`${BILIBILI_API_URL}/x/v2/reply/wbi/main`, {
@@ -366,7 +376,9 @@ function updateVideoInfo(videoId, callback) {
                 oid: data["data"]["aid"],
             })
             .then((data) => {
-                cacheAndUpdateVideo(callback, videoId, "reply", data["data"]);
+                if (data["code"] == 0) {
+                    cacheAndUpdateVideo(callback, videoId, "reply", data["data"]);
+                }
             })
         }
     })
