@@ -79,9 +79,13 @@ function showProfileDebounce(event) {
             break;
     }
 
-    target.addEventListener("mouseout", () => clearTimeout(showProfileDebounce.timer));
+    if (!showProfileDebounce.mouseoutTargets.has(target)) {
+        showProfileDebounce.mouseoutTargets.add(target);
+        target.addEventListener("mouseout", () => clearTimeout(showProfileDebounce.timer));
+    }
 
     showProfileDebounce.timer = setTimeout(() => {
         showProfile(event, targetData);
     }, debounceTime);
 }
+showProfileDebounce.mouseoutTargets = new WeakSet();
