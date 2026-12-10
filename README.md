@@ -1,31 +1,22 @@
 # BiliScope
 
-[![Chrome Web Store Version](https://img.shields.io/chrome-web-store/v/ekmbchepcdggpcbdpjpijphjiiiimfga)](https://chromewebstore.google.com/detail/biliscope-bilibili%E6%8F%92%E4%BB%B6%EF%BC%8C%E7%9F%A5%E9%81%93ta/ekmbchepcdggpcbdpjpijphjiiiimfga?hl=zh-CN)
-[![Edge Add-on Version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fmicrosoftedge.microsoft.com%2Faddons%2Fgetproductdetailsbycrxid%2Fppfempmgnmhbeoanbndlackmlolejegm&query=%24.version&prefix=v&label=edge%20add-on&color=%23ee7a3b)](https://microsoftedge.microsoft.com/addons/detail/biliscope/ppfempmgnmhbeoanbndlackmlolejegm)
-[![Edge Add-on Version (maintenance build)](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fmicrosoftedge.microsoft.com%2Faddons%2Fgetproductdetailsbycrxid%2Fngfjfiiedikaoifedaoinmekcejkhnmb&query=%24.version&prefix=v&label=edge%20add-on%20(maintenance)&color=%23ee7a3b)](https://microsoftedge.microsoft.com/addons/detail/ngfjfiiedikaoifedaoinmekcejkhnmb)
-[![Mozilla Add-on Version](https://img.shields.io/amo/v/biliscope-bilibili%E6%8F%92%E4%BB%B6-%E4%BD%A0%E7%9A%84b%E7%AB%99%E5%B0%8F%E5%8A%A9%E6%89%8B)](https://addons.mozilla.org/en-US/firefox/addon/biliscope-bilibili%E6%8F%92%E4%BB%B6-%E4%BD%A0%E7%9A%84b%E7%AB%99%E5%B0%8F%E5%8A%A9%E6%89%8B)
+## 安装（Edge 维护版 0.7.0）
 
-BiliScope是一个为B站打造的Chrome/Edge/Firefox插件。它可以让你在B站的任何网页轻松查询任何出现的UP的详细信息，以及查看视频的AI内容总结。
+**https://microsoftedge.microsoft.com/addons/detail/ngfjfiiedikaoifedaoinmekcejkhnmb**
+
+[![Edge Add-on Version (maintenance build)](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fmicrosoftedge.microsoft.com%2Faddons%2Fgetproductdetailsbycrxid%2Fngfjfiiedikaoifedaoinmekcejkhnmb&query=%24.version&prefix=v&label=edge%20add-on%20(maintenance)&color=%23ee7a3b)](https://microsoftedge.microsoft.com/addons/detail/ngfjfiiedikaoifedaoinmekcejkhnmb)
+
+BiliScope是一个为B站打造的浏览器插件。它可以让你在B站的任何网页轻松查询任何出现的UP的详细信息，以及查看视频的AI内容总结。
+
+[![example_img](https://raw.githubusercontent.com/WZ-Tong/biliscope/master/img/screenshot.png)](https://raw.githubusercontent.com/WZ-Tong/biliscope/master/img/screenshot.png)
 
 > 本仓库是基于 [gaogaotiantian/biliscope](https://github.com/gaogaotiantian/biliscope)（MIT License）的维护版本（0.7.0）：
 > 适配新版空间页与新版推荐列表，修复空间接口风控（-352）与长视频时长解析，
 > 并新增首页换一换回滚（上一页/下一页）与可解除的首页广告遮罩。
 
-[![example_img](https://github.com/gaogaotiantian/biliscope/blob/master/img/screenshot.png)](https://github.com/gaogaotiantian/biliscope/blob/master/img/screenshot.png)
-
 ## 使用方式
 
-**本维护版（0.7.0）的 Edge 安装地址**：
-https://microsoftedge.microsoft.com/addons/detail/ngfjfiiedikaoifedaoinmekcejkhnmb
-（未列出条目，仅凭链接可见；安装后无开发模式提示，并由商店自动更新）
-
-你可以在Chrome Web Store找到[BiliScope](https://chrome.google.com/webstore/detail/biliscope/ekmbchepcdggpcbdpjpijphjiiiimfga)
-
-如果你使用的是Edge，也可以在Chrome Web Store下载，或者可以去微软的Addon Store搜索[BiliScope](https://microsoftedge.microsoft.com/addons/detail/biliscope/ppfempmgnmhbeoanbndlackmlolejegm)
-
-*微软审核的速度比Google慢很多，所以版本可能有差别*
-
-Firefox的用户，可以去Mozilla Addon Store搜索[BiliScope](https://addons.mozilla.org/en-US/firefox/addon/biliscope-bilibili%E6%8F%92%E4%BB%B6-%E4%BD%A0%E7%9A%84b%E7%AB%99%E5%B0%8F%E5%8A%A9%E6%89%8B/)
+在上方地址安装本维护版（Hidden 条目，仅凭链接可见；安装后无开发模式提示，并由商店自动更新）。
 
 你也可以直接clone这个project，`make`（powershell中请使用`./make`），就会打包出一个`biliscope_chrome.zip`
 和一个文件`biliscope_firefox.zip`文件，可以在`chrome://extensions`（需要打开开发者模式）和`about:addons`中安装。
